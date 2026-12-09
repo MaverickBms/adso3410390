@@ -1,207 +1,475 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>02 - Memory Game</title>
-    <link rel="stylesheet" href="../src/css/master.css" />
-    <style>
-      body.mainmenu.javascript main {
-        max-width: 460px;
-      }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080b0e" />
+  <meta name="description" content="Creepypasta Memory Challenge: encuentra las seis parejas si te atreves." />
+  <title>Creepypasta — Memory Challenge</title>
+  <link rel="preload" href="assets/creepypasta-night.svg" as="image" type="image/svg+xml" />
+  <link rel="stylesheet" href="../src/css/master.css" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --blood: #b91f2c;
+      --blood-bright: #f04443;
+      --gold: #c99a55;
+      --gold-light: #f0d49b;
+      --ink: #080b0e;
+      --panel: rgba(7, 10, 13, .88);
+    }
 
-      body.mainmenu.javascript main header h1 {
-        font-size: 2.4rem;
-      }
+    * { box-sizing: border-box; }
 
-      body.mainmenu.javascript main section {
-        align-items: center;
-        border-radius: 14px;
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-        justify-content: center;
-        padding: 1.25rem 1rem 1.5rem;
-      }
+    html { min-height: 100%; background: #070a0d; }
 
-      .stats {
-        display: flex;
-        gap: 0.75rem;
-        justify-content: center;
-        width: 100%;
-        flex-wrap: wrap;
-      }
+    body.memory-game {
+      isolation: isolate;
+      position: relative;
+      min-height: 100svh;
+      margin: 0;
+      padding: clamp(12px, 2.5vh, 28px) 14px 22px;
+      overflow-x: hidden;
+      color: #f3e6d0;
+      background:
+        linear-gradient(180deg, rgba(2, 5, 8, .42), rgba(2, 5, 8, .18) 36%, rgba(2, 5, 8, .68)),
+        url("assets/creepypasta-night.svg") center 42% / cover fixed,
+        #080d11;
+      font-family: Georgia, "Times New Roman", serif;
+    }
 
-      .stat {
-        background: rgba(0, 0, 0, 0.25);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 10px;
-        color: #fff;
-        font-size: 0.9rem;
-        min-width: 90px;
-        padding: 0.55rem 0.75rem;
-        text-align: center;
-      }
+    body.memory-game::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 34%, transparent 18%, rgba(0,0,0,.42) 78%),
+        linear-gradient(90deg, rgba(0,0,0,.42), transparent 18%, transparent 82%, rgba(0,0,0,.48));
+    }
 
-      .stat strong {
-        color: #f7df1e;
-        display: block;
-        font-size: 1.25rem;
-        line-height: 1.2;
-      }
+    .game-shell {
+      width: min(100%, 790px);
+      margin: 0 auto;
+      position: relative;
+      padding: clamp(14px, 2.5vw, 26px) clamp(12px, 3vw, 30px) 18px;
+      border: 1px solid rgba(190, 139, 72, .48);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(5,8,11,.68), rgba(5,8,11,.82));
+      box-shadow: 0 0 0 3px rgba(8,9,10,.72), 0 22px 80px #000c, inset 0 0 38px #0009;
+      backdrop-filter: blur(2px);
+    }
 
-      .board {
-        display: grid;
-        gap: 0.65rem;
-        grid-template-columns: repeat(4, 1fr);
-        margin: 0.25rem auto 0;
-        perspective: 800px;
-        width: min(340px, 100%);
-      }
+    .back-link {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 2;
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(205, 157, 88, .52);
+      border-radius: 50%;
+      color: #ead2a5;
+      background: rgba(7, 9, 12, .78);
+      text-decoration: none;
+      box-shadow: 0 2px 10px #0009;
+    }
+    .back-link:hover { color: white; border-color: var(--gold-light); }
 
-      .card {
-        aspect-ratio: 1 / 1;
-        background: transparent;
-        border: 0;
-        cursor: pointer;
-        padding: 0;
-        position: relative;
-        transform-style: preserve-3d;
-        transition: transform 0.35s ease;
-      }
+    .game-header {
+      position: relative;
+      text-align: center;
+      margin: 0 auto 17px;
+      padding: 8px 34px 15px;
+      max-width: 610px;
+      border-bottom: 1px solid rgba(190, 139, 72, .5);
+    }
 
-      .card:focus-visible {
-        outline: 2px solid #f7df1e;
-        outline-offset: 3px;
-        border-radius: 12px;
-      }
+    .game-header::before,
+    .game-header::after {
+      content: "✦";
+      position: absolute;
+      bottom: -9px;
+      color: var(--gold);
+      font-size: 14px;
+      text-shadow: 0 0 12px #f5a13b;
+    }
+    .game-header::before { left: 8px; }
+    .game-header::after { right: 8px; }
 
-      .card.flipped,
-      .card.matched {
-        transform: rotateY(180deg);
-      }
+    .eyebrow {
+      margin: 0 0 2px;
+      color: #e2b66f;
+      font-size: .62rem;
+      letter-spacing: .34em;
+      text-transform: uppercase;
+      text-shadow: 0 0 12px #a72a23;
+    }
 
-      .card.matched {
-        cursor: default;
-      }
+    .title-plaque {
+      position: relative;
+      display: inline-block;
+      margin: 0;
+      padding: 5px 17px 8px;
+      color: #f0d5a4;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 7.4vw, 4.5rem);
+      font-weight: 700;
+      line-height: .98;
+      letter-spacing: .015em;
+      text-transform: uppercase;
+      text-shadow: 0 3px 0 #351018, 0 5px 1px #000, 0 0 18px #9f1727;
+      -webkit-text-stroke: .45px #6f2529;
+    }
 
-      .face {
-        align-items: center;
-        backface-visibility: hidden;
-        border-radius: 12px;
-        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
-        display: flex;
-        font-size: 1.9rem;
-        height: 100%;
-        justify-content: center;
-        left: 0;
-        position: absolute;
-        top: 0;
-        width: 100%;
-        user-select: none;
-      }
+    .title-plaque::before {
+      content: "♜";
+      position: absolute;
+      top: 50%;
+      left: -28px;
+      transform: translateY(-50%);
+      color: #c9954e;
+      font-size: .55em;
+      text-shadow: 0 2px 6px #000;
+    }
+    .title-plaque::after {
+      content: "♜";
+      position: absolute;
+      top: 50%;
+      right: -28px;
+      transform: translateY(-50%) scaleX(-1);
+      color: #c9954e;
+      font-size: .55em;
+      text-shadow: 0 2px 6px #000;
+    }
 
-      .face.front {
-        background: linear-gradient(145deg, #f7df1e, #c9a800);
-        color: #1f1a00;
-        font-size: 1.6rem;
-        font-weight: 700;
-      }
+    .subtitle {
+      margin: 5px 0 0;
+      color: #e3bd80;
+      font-size: clamp(.68rem, 2vw, .9rem);
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 5px #000;
+    }
 
-      .face.front::after {
-        content: "JS";
-        letter-spacing: 1px;
-      }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin: 0 auto 16px;
+      padding: 8px 10px;
+      max-width: 610px;
+      border: 1px solid #9c703d;
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(30,24,20,.94), rgba(6,8,10,.96));
+      box-shadow: 0 4px 12px #000b, inset 0 1px #f3d18b33, 0 0 14px #9c642633;
+    }
 
-      .face.back {
-        background: #fffaf0;
-        border: 2px solid #f7df1e;
-        transform: rotateY(180deg);
-      }
+    .stat {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-width: 0;
+      color: #e7d5b7;
+      font-size: clamp(.61rem, 1.8vw, .82rem);
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .stat-icon { color: #d7a75d; font-size: 1.2rem; text-shadow: 0 0 8px #b45d25; }
+    .stat strong { color: #fff1d7; font-size: 1.08em; }
+    .stat.time strong { color: #f14a48; text-shadow: 0 0 8px #8d101b; }
 
-      .card.matched .face.back {
-        background: #eaffea;
-        border-color: #7ed957;
-        box-shadow: 0 0 0 2px rgba(126, 217, 87, 0.35), 0 6px 14px rgba(0, 0, 0, 0.2);
-      }
+    .board-wrap {
+      width: min(100%, 610px);
+      margin: 0 auto;
+      padding: 2px;
+    }
 
-      .message {
-        color: #fff;
-        font-size: 0.95rem;
-        margin: 0;
-        min-height: 1.4em;
-        text-align: center;
-      }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(8px, 1.8vw, 16px);
+      perspective: 1100px;
+    }
 
-      .message.win {
-        color: #f7df1e;
-        font-weight: 600;
-      }
+    .card {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      padding: 0;
+      border: 0;
+      border-radius: 13px;
+      background: transparent;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform .58s cubic-bezier(.2,.72,.18,1), filter .2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-      .btn-reset {
-        background: linear-gradient(145deg, #f7df1e, #c9a800);
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        border-radius: 12px;
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-        color: #1f1a00;
-        cursor: pointer;
-        font-family: inherit;
-        font-size: 1rem;
-        font-weight: 600;
-        letter-spacing: 0.5px;
-        margin-top: 0.25rem;
-        padding: 0.7rem 1.8rem;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-      }
+    .card:hover:not(.flipped):not(.matched) { filter: brightness(1.2); }
+    .card:focus-visible { outline: 3px solid #f5ce86; outline-offset: 4px; }
+    .card.flipped, .card.matched { transform: rotateY(180deg); }
+    .card.matched { cursor: default; filter: drop-shadow(0 0 12px #d89b45a8); }
 
-      .btn-reset:hover {
-        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
-        transform: translateY(-2px);
-      }
+    .face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 13px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
 
-      .btn-reset:active {
-        transform: scale(0.97);
-      }
-    </style>
-  </head>
+    .face.front {
+      isolation: isolate;
+      border: 2px solid #9c642f;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(111,23,29,.35), transparent 56%),
+        linear-gradient(145deg, #39302c 0%, #141519 48%, #080a0d 100%);
+      box-shadow: inset 0 0 0 3px #090b0d, inset 0 0 0 5px #6f4528,
+        inset 0 0 24px #000, 0 7px 13px #000d, 0 0 10px #9e1e28a6;
+    }
 
-  <body class="mainmenu layout javascript">
-    <nav class="back">
-      <a href="index.html" aria-label="Volver al módulo JavaScript">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="32"
-          height="32"
-          fill="#fff"
-          viewBox="0 0 256 256"
-        >
-          <path
-            d="M232,128a8,8,0,0,1-8,8H91.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L91.31,120H224A8,8,0,0,1,232,128ZM40,32a8,8,0,0,0-8,8V216a8,8,0,0,0,16,0V40A8,8,0,0,0,40,32Z"
-          ></path>
-        </svg>
-      </a>
-    </nav>
+    .face.front::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px solid #d1a05a;
+      border-radius: 8px;
+      background:
+        linear-gradient(45deg, transparent 46%, #b77a3b 47%, #b77a3b 48%, transparent 49%) top left / 17px 17px no-repeat,
+        linear-gradient(-45deg, transparent 46%, #b77a3b 47%, #b77a3b 48%, transparent 49%) top right / 17px 17px no-repeat,
+        linear-gradient(-45deg, transparent 46%, #b77a3b 47%, #b77a3b 48%, transparent 49%) bottom left / 17px 17px no-repeat,
+        linear-gradient(45deg, transparent 46%, #b77a3b 47%, #b77a3b 48%, transparent 49%) bottom right / 17px 17px no-repeat;
+      opacity: .9;
+      pointer-events: none;
+    }
 
-    <main>
-      <header>
-        <h1>02 - Memory Game</h1>
-        <h3>Encuentra todas las parejas usando memoria y lógica.</h3>
-      </header>
-      <section>
-        <div class="stats" aria-label="Estadísticas del juego">
-          <div class="stat"><strong id="moves">0</strong>Movimientos</div>
-          <div class="stat"><strong id="pairs">0 / 8</strong>Parejas</div>
-          <div class="stat"><strong id="time">0s</strong>Tiempo</div>
-        </div>
+    .face.front::after {
+      content: "";
+      position: absolute;
+      inset: 13px;
+      border: 1px dashed rgba(198, 144, 75, .55);
+      border-radius: 50%;
+      box-shadow: 0 0 0 7px rgba(7,8,10,.35), inset 0 0 20px #000;
+      pointer-events: none;
+    }
 
-        <div class="board" id="board" aria-label="Tablero de memoria"></div>
+    .card-sigil {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 70%;
+      height: 70%;
+      color: #e63238;
+      font-family: Georgia, serif;
+      font-size: clamp(3.1rem, 10vw, 6.8rem);
+      font-weight: 400;
+      line-height: 1;
+      text-shadow: 0 0 5px #f22b35, 0 0 15px #b5091e, 0 3px 2px #000;
+      -webkit-text-stroke: 1px #66131e;
+    }
 
-        <p class="message" id="message">Toca dos cartas para comenzar.</p>
-        <button class="btn-reset" id="reset" type="button">Reiniciar</button>
-      </section>
-    </main>
+    .card-sigil::before {
+      content: "☠";
+      position: absolute;
+      top: -18%;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #c9b18b;
+      font-size: clamp(.72rem, 2.8vw, 1.2rem);
+      text-shadow: 0 2px 4px #000, 0 0 7px #d6a55e;
+    }
 
-    <script>
+    .card-sigil::after {
+      content: "✦";
+      position: absolute;
+      bottom: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #b77b42;
+      font-size: .28em;
+      text-shadow: 0 0 8px #d33;
+    }
+
+    .face.back {
+      transform: rotateY(180deg);
+      border: 2px solid #d0a15b;
+      background: #08090c;
+      box-shadow: inset 0 0 0 4px #171216, inset 0 0 0 6px #8d2b31, 0 7px 16px #000c;
+    }
+
+    .face.back svg { display: block; width: 100%; height: 100%; }
+    .face.back::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(223, 178, 105, .7);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .card.matched .face.back {
+      border-color: #f1cf8b;
+      box-shadow: 0 0 0 2px #f1cf8b66, 0 0 22px #c22a39aa;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      margin: clamp(16px, 3vh, 25px) auto 0;
+    }
+
+    .btn-reset {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      width: min(100%, 470px);
+      min-height: 66px;
+      padding: 12px 24px;
+      border: 2px solid #d4a35d;
+      border-radius: 999px;
+      color: #f6dfb4;
+      background:
+        linear-gradient(180deg, #7f2024 0%, #3d0d14 38%, #8d1c24 70%, #29090f 100%);
+      box-shadow: inset 0 2px 3px #ffd78c66, inset 0 -5px 12px #000b,
+        0 0 0 4px #160e0d, 0 0 0 6px #8b5a32, 0 9px 20px #000c, 0 0 18px #c02a2b88;
+      cursor: pointer;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.05rem, 3.4vw, 1.7rem);
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-shadow: 0 2px 3px #000, 0 0 8px #e8a34d66;
+      text-transform: uppercase;
+      transition: transform .18s ease, filter .18s ease;
+    }
+
+    .btn-reset::before, .btn-reset::after {
+      content: "☠";
+      display: grid;
+      place-items: center;
+      width: 35px;
+      height: 35px;
+      flex: 0 0 35px;
+      border: 1px solid #d7ad6c;
+      border-radius: 50%;
+      color: #e9c58c;
+      background: radial-gradient(circle, #5d2522, #160c0e 72%);
+      box-shadow: 0 0 9px #d68b3e88, inset 0 0 6px #000;
+      font-size: 1.15rem;
+    }
+    .btn-reset:hover { filter: brightness(1.2); transform: translateY(-2px); }
+    .btn-reset:active { transform: scale(.98); }
+    .btn-reset .reset-icon { font-size: 1.75rem; color: #e9bd72; line-height: 1; }
+
+    .footer-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 17px 0 0;
+      color: #e2c9a2;
+      font-size: clamp(.65rem, 1.9vw, .82rem);
+      letter-spacing: .13em;
+      text-align: center;
+      text-shadow: 0 2px 4px #000, 0 0 8px #000;
+      text-transform: uppercase;
+    }
+    .footer-note::before { content: "⚠"; color: #d33a34; font-size: 1.4rem; }
+    .footer-note::after { content: "⚠"; color: #d33a34; font-size: 1.4rem; }
+
+    .message {
+      min-height: 1.4em;
+      margin: 10px 0 0;
+      color: #e7d5b7;
+      font-size: .86rem;
+      text-align: center;
+      text-shadow: 0 2px 5px #000;
+    }
+    .message.win { color: #f4cc80; font-weight: 700; }
+
+    @media (min-width: 700px) {
+      body.memory-game { display: grid; place-items: center; padding-block: 28px; }
+      .game-shell { padding: 24px 32px 22px; }
+      .game-header { margin-bottom: 20px; }
+      .stats { margin-bottom: 20px; }
+    }
+
+    @media (max-width: 420px) {
+      body.memory-game { padding: 9px 8px 14px; background-attachment: scroll; }
+      .game-shell { padding: 13px 10px 15px; border-radius: 13px; }
+      .game-header { padding: 8px 25px 12px; margin-bottom: 12px; }
+      .title-plaque { font-size: clamp(1.8rem, 9vw, 2.45rem); }
+      .title-plaque::before { left: -19px; }
+      .title-plaque::after { right: -19px; }
+      .stats { gap: 3px; padding: 8px 4px; margin-bottom: 12px; }
+      .stat { gap: 4px; letter-spacing: .025em; font-size: .59rem; }
+      .stat-icon { font-size: .95rem; }
+      .board { gap: 7px; }
+      .card { border-radius: 9px; }
+      .face { border-radius: 9px; }
+      .face.front { box-shadow: inset 0 0 0 2px #090b0d, inset 0 0 0 4px #6f4528, inset 0 0 20px #000, 0 5px 9px #000d, 0 0 8px #9e1e28a6; }
+      .card-sigil { font-size: clamp(2.7rem, 13vw, 4rem); }
+      .btn-reset { min-height: 56px; gap: 8px; padding: 9px 12px; }
+      .btn-reset::before, .btn-reset::after { width: 28px; height: 28px; flex-basis: 28px; font-size: .95rem; }
+      .footer-note { margin-top: 13px; letter-spacing: .06em; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="memory-game">
+  <main class="game-shell">
+    <a class="back-link" href="index.html" aria-label="Volver al módulo JavaScript" title="Volver al módulo JavaScript">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h11"/></svg>
+    </a>
+
+    <header class="game-header">
+      <p class="eyebrow">Nightmare files · classified archive</p>
+      <h1 class="title-plaque">Creepypasta</h1>
+      <p class="subtitle">Memory Challenge</p>
+    </header>
+
+    <section class="stats" aria-label="Estadísticas del juego">
+      <div class="stat"><span class="stat-icon" aria-hidden="true">▣</span><span>Pairs <strong id="pairs">0/6</strong></span></div>
+      <div class="stat"><span class="stat-icon" aria-hidden="true">✥</span><span>Moves <strong id="moves">00</strong></span></div>
+      <div class="stat time"><span class="stat-icon" aria-hidden="true">◷</span><span>Time <strong id="time">00:00</strong></span></div>
+    </section>
+
+    <div class="board-wrap">
+      <div class="board" id="board" role="group" aria-label="Tablero de memoria con doce cartas"></div>
+    </div>
+
+    <p class="message" id="message" role="status" aria-live="polite">Encuentra las seis parejas... si te atreves.</p>
+
+    <div class="actions">
+      <button class="btn-reset" id="reset" type="button">
+        <span class="reset-icon" aria-hidden="true">⟳</span>
+        <span>Reiniciar juego</span>
+      </button>
+    </div>
+
+    <p class="footer-note">Match the faces, if you dare...</p>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
       const board = document.getElementById("board");
       const movesEl = document.getElementById("moves");
       const pairsEl = document.getElementById("pairs");
@@ -209,8 +477,15 @@
       const messageEl = document.getElementById("message");
       const resetBtn = document.getElementById("reset");
 
-      const icons = ["🍎", "🍋", "🍇", "🍉", "🍓", "🍒", "🥝", "🍍"];
-      const totalPairs = icons.length;
+      const entities = [
+        { id: "slender", label: "El hombre sin rostro" },
+        { id: "skeleton", label: "El esqueleto" },
+        { id: "ghost", label: "La aparición" },
+        { id: "spider", label: "La criatura arácnida" },
+        { id: "doll", label: "La muñeca maldita" },
+        { id: "hooded", label: "La sombra encapuchada" }
+      ];
+      const totalPairs = entities.length;
 
       let firstCard = null;
       let secondCard = null;
@@ -218,11 +493,12 @@
       let moves = 0;
       let matchedPairs = 0;
       let seconds = 0;
-      let timer = null;
+      let timerId = null;
       let started = false;
+      let mismatchTimeout = null;
 
-      function shuffle(array) {
-        const copy = array.slice();
+      function shuffle(items) {
+        const copy = items.slice();
         for (let i = copy.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [copy[i], copy[j]] = [copy[j], copy[i]];
@@ -231,56 +507,66 @@
       }
 
       function formatTime(value) {
-        return value + "s";
+        const minutes = Math.floor(value / 60).toString().padStart(2, "0");
+        const secs = (value % 60).toString().padStart(2, "0");
+        return minutes + ":" + secs;
       }
 
       function updateStats() {
-        movesEl.textContent = moves;
-        pairsEl.textContent = matchedPairs + " / " + totalPairs;
+        movesEl.textContent = String(moves).padStart(2, "0");
+        pairsEl.textContent = matchedPairs + "/" + totalPairs;
         timeEl.textContent = formatTime(seconds);
       }
 
       function startTimer() {
         if (started) return;
         started = true;
-        timer = setInterval(() => {
-          seconds++;
+        timerId = window.setInterval(() => {
+          seconds += 1;
           timeEl.textContent = formatTime(seconds);
         }, 1000);
       }
 
       function stopTimer() {
-        clearInterval(timer);
-        timer = null;
+        if (timerId !== null) window.clearInterval(timerId);
+        timerId = null;
       }
 
-      function setMessage(text, win) {
+      function setMessage(text, win = false) {
         messageEl.textContent = text;
-        messageEl.classList.toggle("win", Boolean(win));
+        messageEl.classList.toggle("win", win);
       }
 
-      function createCard(icon) {
+      function createCard(entity, index) {
         const card = document.createElement("button");
         card.type = "button";
         card.className = "card";
-        card.dataset.icon = icon;
-        card.setAttribute("aria-label", "Carta oculta");
+        card.dataset.entity = entity.id;
+        card.setAttribute("aria-label", "Carta oculta " + (index + 1));
         card.setAttribute("aria-pressed", "false");
         card.innerHTML =
-          '<span class="face front" aria-hidden="true"></span>' +
-          '<span class="face back">' + icon + "</span>";
+          '<span class="face front" aria-hidden="true"><span class="card-sigil">?</span></span>' +
+          '<span class="face back" aria-hidden="true"><svg viewBox="0 0 200 200" focusable="false"><use href="assets/creepypasta-portraits.svg#' + entity.id + '"></use></svg></span>';
         card.addEventListener("click", () => flipCard(card));
         return card;
       }
 
       function buildBoard() {
-        board.innerHTML = "";
-        const deck = shuffle(icons.concat(icons));
-        deck.forEach((icon) => board.appendChild(createCard(icon)));
+        board.replaceChildren();
+        const deck = shuffle(entities.concat(entities));
+        deck.forEach((entity, index) => board.appendChild(createCard(entity, index)));
+      }
+
+      function resetTurn() {
+        firstCard = null;
+        secondCard = null;
+        lockBoard = false;
       }
 
       function resetGame() {
         stopTimer();
+        if (mismatchTimeout !== null) window.clearTimeout(mismatchTimeout);
+        mismatchTimeout = null;
         firstCard = null;
         secondCard = null;
         lockBoard = false;
@@ -289,19 +575,18 @@
         seconds = 0;
         started = false;
         updateStats();
-        setMessage("Toca dos cartas para comenzar.", false);
+        setMessage("Encuentra las seis parejas... si te atreves.");
         buildBoard();
       }
 
       function flipCard(card) {
-        if (lockBoard) return;
-        if (card === firstCard) return;
-        if (card.classList.contains("matched")) return;
+        if (lockBoard || card === firstCard || card.classList.contains("matched") || card.classList.contains("flipped")) return;
 
         startTimer();
         card.classList.add("flipped");
         card.setAttribute("aria-pressed", "true");
-        card.setAttribute("aria-label", "Carta " + card.dataset.icon);
+        const entity = entities.find((item) => item.id === card.dataset.entity);
+        card.setAttribute("aria-label", entity ? entity.label : "Carta revelada");
 
         if (!firstCard) {
           firstCard = card;
@@ -309,14 +594,13 @@
         }
 
         secondCard = card;
-        moves++;
+        moves += 1;
         updateStats();
         checkMatch();
       }
 
       function checkMatch() {
-        const isMatch = firstCard.dataset.icon === secondCard.dataset.icon;
-        if (isMatch) {
+        if (firstCard.dataset.entity === secondCard.dataset.entity) {
           handleMatch();
         } else {
           unflipCards();
@@ -326,45 +610,39 @@
       function handleMatch() {
         firstCard.classList.add("matched");
         secondCard.classList.add("matched");
-        firstCard.setAttribute("aria-label", "Pareja encontrada " + firstCard.dataset.icon);
-        secondCard.setAttribute("aria-label", "Pareja encontrada " + secondCard.dataset.icon);
-        matchedPairs++;
+        firstCard.setAttribute("aria-label", "Pareja encontrada");
+        secondCard.setAttribute("aria-label", "Pareja encontrada");
+        matchedPairs += 1;
         updateStats();
         resetTurn();
 
         if (matchedPairs === totalPairs) {
           stopTimer();
-          setMessage(
-            "¡Ganaste! Completaste las 8 parejas en " + moves + " movimientos y " + seconds + "s.",
-            true
-          );
+          setMessage("¡Has sobrevivido! Encontraste las seis parejas en " + moves + " movimientos y " + formatTime(seconds) + ".", true);
         } else {
-          setMessage("¡Pareja encontrada!", false);
+          setMessage("La pareja ha sido revelada... quedan " + (totalPairs - matchedPairs) + ".");
         }
       }
 
       function unflipCards() {
         lockBoard = true;
-        setMessage("No coinciden, intenta de nuevo.", false);
-        setTimeout(() => {
+        setMessage("No coinciden. La oscuridad vuelve a cubrirlos...");
+        mismatchTimeout = window.setTimeout(() => {
+          if (!firstCard || !secondCard) return;
           firstCard.classList.remove("flipped");
           secondCard.classList.remove("flipped");
           firstCard.setAttribute("aria-pressed", "false");
           secondCard.setAttribute("aria-pressed", "false");
           firstCard.setAttribute("aria-label", "Carta oculta");
           secondCard.setAttribute("aria-label", "Carta oculta");
+          mismatchTimeout = null;
           resetTurn();
-        }, 750);
-      }
-
-      function resetTurn() {
-        firstCard = null;
-        secondCard = null;
-        lockBoard = false;
+        }, 950);
       }
 
       resetBtn.addEventListener("click", resetGame);
       resetGame();
-    </script>
-  </body>
+    })();
+  </script>
+</body>
 </html>
