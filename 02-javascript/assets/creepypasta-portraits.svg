@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="portraitBg" x2="0" y2="1"><stop stop-color="#252124"/><stop offset="1" stop-color="#08090d"/></linearGradient>
+ <radialGradient id="redGlow"><stop stop-color="#9d1523" stop-opacity=".8"/><stop offset="1" stop-color="#19090e" stop-opacity="0"/></radialGradient>
+ <linearGradient id="pale" x2="0" y2="1"><stop stop-color="#f0e5d1"/><stop offset="1" stop-color="#817b78"/></linearGradient>
+</defs>
+<symbol id="slender" viewBox="0 0 200 200">
+ <rect width="200" height="200" fill="url(#portraitBg)"/><path d="M0 0h200v200H0Z" fill="url(#redGlow)" opacity=".35"/>
+ <g stroke="#666" stroke-opacity=".35"><path d="M15 0 45 200M180 0 145 200M0 40 200 10M0 170 200 130"/></g>
+ <ellipse cx="100" cy="46" rx="24" ry="31" fill="#d8d5ca"/><path d="M78 44q22-19 44 0v15q-20 24-44 0Z" fill="#f0ece1"/><path d="M65 84 100 73 135 84 166 200H34Z" fill="#090a0d" stroke="#47413c" stroke-width="3"/><path d="M82 82 100 104 118 82 112 200H88Z" fill="#d6d0c5"/><path d="M96 103h8v97h-8Z" fill="#1a1518"/><path d="M35 200 67 104M165 200l-32-96" stroke="#777" stroke-opacity=".4" stroke-width="3"/>
+</symbol>
+<symbol id="skeleton" viewBox="0 0 200 200">
+ <rect width="200" height="200" fill="url(#portraitBg)"/><circle cx="100" cy="92" r="85" fill="url(#redGlow)" opacity=".35"/>
+ <path d="M25 25 175 175M175 25 25 175" stroke="#514347" stroke-width="2" opacity=".5"/>
+ <path d="M72 36q28-24 56 0l-5 59q-22 22-46 0Z" fill="url(#pale)" stroke="#5d5552" stroke-width="4"/><ellipse cx="84" cy="67" rx="10" ry="13" fill="#08090d"/><ellipse cx="116" cy="67" rx="10" ry="13" fill="#08090d"/><path d="m100 75-9 16h18Z" fill="#171214"/><path d="M83 99h34v13H83Z" fill="#ddd4c6"/><path d="M90 100v12m10-12v12m10-12v12" stroke="#433b39" stroke-width="2"/>
+ <path d="M60 126q40-20 80 0l26 74H34Z" fill="#16171b" stroke="#8d8174" stroke-width="3"/><path d="M72 128v72m56-72v72M72 145h56M72 165h56" stroke="#c6bca9" stroke-width="5" opacity=".8"/>
+</symbol>
+<symbol id="ghost" viewBox="0 0 200 200">
+ <rect width="200" height="200" fill="url(#portraitBg)"/><circle cx="100" cy="96" r="92" fill="url(#redGlow)" opacity=".55"/>
+ <path d="M34 200V105q0-70 66-76 66 6 66 76v95l-25-18-20 18-21-18-23 18-20-18Z" fill="#d6d4cf" opacity=".92" stroke="#77716e" stroke-width="3"/>
+ <ellipse cx="77" cy="96" rx="15" ry="22" fill="#090a0d"/><ellipse cx="124" cy="96" rx="15" ry="22" fill="#090a0d"/><ellipse cx="100" cy="143" rx="17" ry="25" fill="#1b1518"/><path d="M50 60q50-42 100 0" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4"/>
+</symbol>
+<symbol id="spider" viewBox="0 0 200 200">
+ <rect width="200" height="200" fill="#08090c"/><circle cx="100" cy="102" r="92" fill="url(#redGlow)"/>
+ <g stroke="#7f1b28" stroke-width="7" stroke-linecap="round" fill="none"><path d="M75 92 24 48 12 26M68 112 18 112 5 136M78 133 34 174 25 194M125 92 176 48 188 26M132 112 182 112 195 136M122 133 166 174 175 194"/></g>
+ <path d="M100 48q40 5 43 53-4 62-43 68-39-6-43-68 3-48 43-53Z" fill="#5a101b" stroke="#c02b35" stroke-width="5"/><path d="M72 90q28-25 56 0l-6 42q-22 21-44 0Z" fill="#170b10"/><ellipse cx="81" cy="103" rx="9" ry="12" fill="#ff3443"/><ellipse cx="119" cy="103" rx="9" ry="12" fill="#ff3443"/><path d="M91 139q9-16 18 0" stroke="#e43a45" stroke-width="4" fill="none"/>
+</symbol>
+<symbol id="doll" viewBox="0 0 200 200">
+ <rect width="200" height="200" fill="url(#portraitBg)"/><circle cx="100" cy="100" r="95" fill="url(#redGlow)" opacity=".4"/>
+ <path d="M42 200q-6-66 8-120 14-48 50-48t50 48q14 54 8 120Z" fill="#171216"/><ellipse cx="100" cy="95" rx="47" ry="59" fill="#d8c9b9" stroke="#77645f" stroke-width="4"/>
+ <path d="M51 83q5-67 49-67t49 67q-28-25-49-25T51 83Z" fill="#21151a"/><ellipse cx="82" cy="94" rx="9" ry="12" fill="#08090d"/><ellipse cx="119" cy="94" rx="9" ry="12" fill="#08090d"/><path d="M89 128q11-8 22 0" stroke="#651b25" stroke-width="5" fill="none"/><path d="M100 109v13" stroke="#80615b" stroke-width="3"/><path d="M69 155q31 19 62 0" stroke="#8d1c2a" stroke-width="4" fill="none"/>
+</symbol>
+<symbol id="hooded" viewBox="0 0 200 200">
+ <rect width="200" height="200" fill="url(#portraitBg)"/><circle cx="100" cy="98" r="90" fill="url(#redGlow)" opacity=".4"/>
+ <path d="M20 200q5-115 80-175 75 60 80 175Z" fill="#08090d" stroke="#6e202c" stroke-width="4"/><path d="M47 91q4-62 53-72 49 10 53 72l-23 69H70Z" fill="#1d171c" stroke="#8a343c" stroke-width="4"/>
+ <path d="M67 104q33-31 66 0l-9 37q-24 20-48 0Z" fill="#050609"/><ellipse cx="82" cy="117" rx="8" ry="5" fill="#e42b3d"/><ellipse cx="118" cy="117" rx="8" ry="5" fill="#e42b3d"/><path d="M100 133v19" stroke="#8f1c2a" stroke-width="4"/><path d="M61 179 100 155 139 179" fill="none" stroke="#5d2630" stroke-width="3"/>
+</symbol>
+</svg>
