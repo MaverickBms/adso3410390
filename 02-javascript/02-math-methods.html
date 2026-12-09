@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>02 - Math Methods</title>
+    <link rel="stylesheet" href="../src/css/master.css" />
+    <style>
+    body.mainmenu.javascript main {
+      max-width: 420px;
+    }
+
+    body.mainmenu.javascript main header h1 {
+      font-size: 2.6rem;
+    }
+
+    body.mainmenu.javascript main section {
+      align-items: center;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      justify-content: center;
+      padding: 1.5rem 1rem;
+    }
+
+    body.mainmenu.javascript main section h2 {
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin: 0;
+      text-align: center;
+    }
+
+    div#coin {
+      background: url(src/imgs/coins.png) no-repeat 0 0 / 512px 256px;
+      height: 256px;
+      margin: 0 auto;
+      width: 256px;
+    }
+
+    div#coin.heads {
+      background-position: 0 0;
+    }
+
+    div#coin.tails {
+      background-position: -256px 0;
+    }
+
+    .btnCoin {
+      background: linear-gradient(145deg, #f7df1e, #c9a800);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+      color: #1f1a00;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      padding: 0.7rem 2rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btnCoin:hover {
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .btnCoin:active {
+      transform: scale(0.97);
+    }
+
+    div.btnCounter {
+      background: linear-gradient(145deg, #f7df1e, #c9a800);
+      border-radius: 50%;
+      color: #1f1a00;
+      font-size: 5rem;
+      height: 300px;
+      display: flex;
+      justify-content: center;
+      opacity: .6;
+      align-items: center;
+      margin: 2rem auto;
+      width: 300px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+      font-family: inherit;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      padding: 1rem 2rem;
+
+      &:hover {
+        cursor: pointer;
+        opacity: 1;
+        transform: scale(1.1);
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+      }
+    }
+    </style>
+  </head>
+
+  <body class="mainmenu layout javascript">
+    <nav class="back">
+      <a href="index.html" aria-label="Volver al módulo JavaScript">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="32"
+          height="32"
+          fill="#fff"
+          viewBox="0 0 256 256"
+        >
+          <path
+            d="M232,128a8,8,0,0,1-8,8H91.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L91.31,120H224A8,8,0,0,1,232,128ZM40,32a8,8,0,0,0-8,8V216a8,8,0,0,0,16,0V40A8,8,0,0,0,40,32Z"
+          ></path>
+        </svg>
+      </a>
+    </nav>
+
+    <main>
+      <header>
+        <h1>02 - Math Methods</h1>
+        <h3>Use math methods for advanced calculations.</h3>
+      </header>
+      <section>
+        <h2>Flip a Coin</h2>
+        <div id = "coin"></div>
+        <button class="btnCoin">PLAY</button>
+
+        <h2>StopWatch (Count-Up)</h2>
+        <div class = "btnCounter">click</div>
+      </section>
+    </main>
+
+    <script>
+      // Elements
+      const coin = document.querySelector("#coin");
+      const btnCoin = document.querySelector(".btnCoin");
+      const btnCounter = document.querySelector(".btnCounter");
+
+      // Event
+      btnCoin.addEventListener("click", () => {
+        const result = Math.random() < 0.5 ? "heads" : "tails";
+        coin.classList.remove("heads", "tails");
+        coin.style.animation = "none";
+        void coin.offsetWidth;
+        coin.classList.add(result);
+        coin.style.animation = "animCoin 0.8s ease-in 1";
+      });
+
+      let counterInterval;
+
+      btnCounter.addEventListener("click", () => {
+        clearInterval(counterInterval);
+        const rnd = Math.ceil(Math.random() * 60);
+        let count = 0;
+        btnCounter.textContent = count;
+
+        counterInterval = setInterval(() => {
+          count++;
+          btnCounter.textContent = count;
+          if (count >= rnd) clearInterval(counterInterval);
+        }, 50);
+      });
+    </script>
+  </body>
+</html>

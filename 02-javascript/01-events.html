@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>01 - Events</title>
+    <link rel="stylesheet" href="../src/css/master.css" />
+  </head>
+  <body class="mainmenu layout javascript events-page">
+    <nav class="back">
+      <a href="index.html" aria-label="Volver al módulo JavaScript">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="32"
+          height="32"
+          fill="#fff"
+          viewBox="0 0 256 256"
+        >
+          <path
+            d="M232,128a8,8,0,0,1-8,8H91.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L91.31,120H224A8,8,0,0,1,232,128ZM40,32a8,8,0,0,0-8,8V216a8,8,0,0,0,16,0V40A8,8,0,0,0,40,32Z"
+          ></path>
+        </svg>
+      </a>
+    </nav>
+
+    <main>
+      <header>
+        <h1>01 - Events</h1>
+        <h3>Handle user interactions with event listeners.</h3>
+      </header>
+      <section>
+        <div class="house">
+          <div class="info">
+            Press Arrow Keys:<br />
+            &larr; &uarr; &rarr; &darr;
+          </div>
+          <div class="controls">
+            <button type="button" class="btn-left" aria-label="Mover a la izquierda">&larr;</button>
+            <button type="button" class="btn-up" aria-label="Mover arriba">&uarr;</button>
+            <button type="button" class="btn-right" aria-label="Mover a la derecha">&rarr;</button>
+            <button type="button" class="btn-down" aria-label="Mover abajo">&darr;</button>
+          </div>
+          <div id="trainer" class="down" aria-label="Personaje"></div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      // Elements
+      const trainer  = document.getElementById("trainer");
+      const btnLeft  = document.querySelector(".btn-left");
+      const btnUp    = document.querySelector(".btn-up");
+      const btnRight = document.querySelector(".btn-right");
+      const btnDown  = document.querySelector(".btn-down");
+
+      // Events
+      btnLeft.addEventListener("click", function() {
+        trainer.className        = "left";
+      });
+
+      btnUp.addEventListener("click", function() {
+        trainer.className        = "up";
+      });
+
+      btnRight.addEventListener("click", function() {
+        trainer.className        = "right";
+      });
+
+      btnDown.addEventListener("click", function() {
+        trainer.className        = "down";
+      });
+
+      document.addEventListener("keydown", function(event0) { // Esto lo que hace es escuchar el evento de teclado, y cuando se presiona una tecla, se ejecuta la función que está dentro de este listener.
+        //console.log(event.key);
+        //console.log(event.keycode);
+        switch (event.key) {
+          case "ArrowLeft":
+            trainer.className = "left";
+            break;
+          case "ArrowUp":
+            trainer.className = "up";
+            break;
+          case "ArrowRight":
+            trainer.className = "right";
+            break;
+          case "ArrowDown":
+            trainer.className = "down";
+            break;
+        }
+      });
+
+      trainer.addEventListener("click", function() {
+        trainer.style.transform = "scale(2)";
+      });
+
+    </script>
+  </body>
+</html>

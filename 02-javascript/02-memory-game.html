@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>02 - Memory Game</title>
+    <link rel="stylesheet" href="../src/css/master.css" />
+    <style>
+      body.mainmenu.javascript main {
+        max-width: 460px;
+      }
+
+      body.mainmenu.javascript main header h1 {
+        font-size: 2.4rem;
+      }
+
+      body.mainmenu.javascript main section {
+        align-items: center;
+        border-radius: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        justify-content: center;
+        padding: 1.25rem 1rem 1.5rem;
+      }
+
+      .stats {
+        display: flex;
+        gap: 0.75rem;
+        justify-content: center;
+        width: 100%;
+        flex-wrap: wrap;
+      }
+
+      .stat {
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 10px;
+        color: #fff;
+        font-size: 0.9rem;
+        min-width: 90px;
+        padding: 0.55rem 0.75rem;
+        text-align: center;
+      }
+
+      .stat strong {
+        color: #f7df1e;
+        display: block;
+        font-size: 1.25rem;
+        line-height: 1.2;
+      }
+
+      .board {
+        display: grid;
+        gap: 0.65rem;
+        grid-template-columns: repeat(4, 1fr);
+        margin: 0.25rem auto 0;
+        perspective: 800px;
+        width: min(340px, 100%);
+      }
+
+      .card {
+        aspect-ratio: 1 / 1;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+        padding: 0;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.35s ease;
+      }
+
+      .card:focus-visible {
+        outline: 2px solid #f7df1e;
+        outline-offset: 3px;
+        border-radius: 12px;
+      }
+
+      .card.flipped,
+      .card.matched {
+        transform: rotateY(180deg);
+      }
+
+      .card.matched {
+        cursor: default;
+      }
+
+      .face {
+        align-items: center;
+        backface-visibility: hidden;
+        border-radius: 12px;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+        display: flex;
+        font-size: 1.9rem;
+        height: 100%;
+        justify-content: center;
+        left: 0;
+        position: absolute;
+        top: 0;
+        width: 100%;
+        user-select: none;
+      }
+
+      .face.front {
+        background: linear-gradient(145deg, #f7df1e, #c9a800);
+        color: #1f1a00;
+        font-size: 1.6rem;
+        font-weight: 700;
+      }
+
+      .face.front::after {
+        content: "JS";
+        letter-spacing: 1px;
+      }
+
+      .face.back {
+        background: #fffaf0;
+        border: 2px solid #f7df1e;
+        transform: rotateY(180deg);
+      }
+
+      .card.matched .face.back {
+        background: #eaffea;
+        border-color: #7ed957;
+        box-shadow: 0 0 0 2px rgba(126, 217, 87, 0.35), 0 6px 14px rgba(0, 0, 0, 0.2);
+      }
+
+      .message {
+        color: #fff;
+        font-size: 0.95rem;
+        margin: 0;
+        min-height: 1.4em;
+        text-align: center;
+      }
+
+      .message.win {
+        color: #f7df1e;
+        font-weight: 600;
+      }
+
+      .btn-reset {
+        background: linear-gradient(145deg, #f7df1e, #c9a800);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 12px;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+        color: #1f1a00;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        margin-top: 0.25rem;
+        padding: 0.7rem 1.8rem;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .btn-reset:hover {
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+        transform: translateY(-2px);
+      }
+
+      .btn-reset:active {
+        transform: scale(0.97);
+      }
+    </style>
+  </head>
+
+  <body class="mainmenu layout javascript">
+    <nav class="back">
+      <a href="index.html" aria-label="Volver al módulo JavaScript">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="32"
+          height="32"
+          fill="#fff"
+          viewBox="0 0 256 256"
+        >
+          <path
+            d="M232,128a8,8,0,0,1-8,8H91.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L91.31,120H224A8,8,0,0,1,232,128ZM40,32a8,8,0,0,0-8,8V216a8,8,0,0,0,16,0V40A8,8,0,0,0,40,32Z"
+          ></path>
+        </svg>
+      </a>
+    </nav>
+
+    <main>
+      <header>
+        <h1>02 - Memory Game</h1>
+        <h3>Encuentra todas las parejas usando memoria y lógica.</h3>
+      </header>
+      <section>
+        <div class="stats" aria-label="Estadísticas del juego">
+          <div class="stat"><strong id="moves">0</strong>Movimientos</div>
+          <div class="stat"><strong id="pairs">0 / 8</strong>Parejas</div>
+          <div class="stat"><strong id="time">0s</strong>Tiempo</div>
+        </div>
+
+        <div class="board" id="board" aria-label="Tablero de memoria"></div>
+
+        <p class="message" id="message">Toca dos cartas para comenzar.</p>
+        <button class="btn-reset" id="reset" type="button">Reiniciar</button>
+      </section>
+    </main>
+
+    <script>
+      const board = document.getElementById("board");
+      const movesEl = document.getElementById("moves");
+      const pairsEl = document.getElementById("pairs");
+      const timeEl = document.getElementById("time");
+      const messageEl = document.getElementById("message");
+      const resetBtn = document.getElementById("reset");
+
+      const icons = ["🍎", "🍋", "🍇", "🍉", "🍓", "🍒", "🥝", "🍍"];
+      const totalPairs = icons.length;
+
+      let firstCard = null;
+      let secondCard = null;
+      let lockBoard = false;
+      let moves = 0;
+      let matchedPairs = 0;
+      let seconds = 0;
+      let timer = null;
+      let started = false;
+
+      function shuffle(array) {
+        const copy = array.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function formatTime(value) {
+        return value + "s";
+      }
+
+      function updateStats() {
+        movesEl.textContent = moves;
+        pairsEl.textContent = matchedPairs + " / " + totalPairs;
+        timeEl.textContent = formatTime(seconds);
+      }
+
+      function startTimer() {
+        if (started) return;
+        started = true;
+        timer = setInterval(() => {
+          seconds++;
+          timeEl.textContent = formatTime(seconds);
+        }, 1000);
+      }
+
+      function stopTimer() {
+        clearInterval(timer);
+        timer = null;
+      }
+
+      function setMessage(text, win) {
+        messageEl.textContent = text;
+        messageEl.classList.toggle("win", Boolean(win));
+      }
+
+      function createCard(icon) {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "card";
+        card.dataset.icon = icon;
+        card.setAttribute("aria-label", "Carta oculta");
+        card.setAttribute("aria-pressed", "false");
+        card.innerHTML =
+          '<span class="face front" aria-hidden="true"></span>' +
+          '<span class="face back">' + icon + "</span>";
+        card.addEventListener("click", () => flipCard(card));
+        return card;
+      }
+
+      function buildBoard() {
+        board.innerHTML = "";
+        const deck = shuffle(icons.concat(icons));
+        deck.forEach((icon) => board.appendChild(createCard(icon)));
+      }
+
+      function resetGame() {
+        stopTimer();
+        firstCard = null;
+        secondCard = null;
+        lockBoard = false;
+        moves = 0;
+        matchedPairs = 0;
+        seconds = 0;
+        started = false;
+        updateStats();
+        setMessage("Toca dos cartas para comenzar.", false);
+        buildBoard();
+      }
+
+      function flipCard(card) {
+        if (lockBoard) return;
+        if (card === firstCard) return;
+        if (card.classList.contains("matched")) return;
+
+        startTimer();
+        card.classList.add("flipped");
+        card.setAttribute("aria-pressed", "true");
+        card.setAttribute("aria-label", "Carta " + card.dataset.icon);
+
+        if (!firstCard) {
+          firstCard = card;
+          return;
+        }
+
+        secondCard = card;
+        moves++;
+        updateStats();
+        checkMatch();
+      }
+
+      function checkMatch() {
+        const isMatch = firstCard.dataset.icon === secondCard.dataset.icon;
+        if (isMatch) {
+          handleMatch();
+        } else {
+          unflipCards();
+        }
+      }
+
+      function handleMatch() {
+        firstCard.classList.add("matched");
+        secondCard.classList.add("matched");
+        firstCard.setAttribute("aria-label", "Pareja encontrada " + firstCard.dataset.icon);
+        secondCard.setAttribute("aria-label", "Pareja encontrada " + secondCard.dataset.icon);
+        matchedPairs++;
+        updateStats();
+        resetTurn();
+
+        if (matchedPairs === totalPairs) {
+          stopTimer();
+          setMessage(
+            "¡Ganaste! Completaste las 8 parejas en " + moves + " movimientos y " + seconds + "s.",
+            true
+          );
+        } else {
+          setMessage("¡Pareja encontrada!", false);
+        }
+      }
+
+      function unflipCards() {
+        lockBoard = true;
+        setMessage("No coinciden, intenta de nuevo.", false);
+        setTimeout(() => {
+          firstCard.classList.remove("flipped");
+          secondCard.classList.remove("flipped");
+          firstCard.setAttribute("aria-pressed", "false");
+          secondCard.setAttribute("aria-pressed", "false");
+          firstCard.setAttribute("aria-label", "Carta oculta");
+          secondCard.setAttribute("aria-label", "Carta oculta");
+          resetTurn();
+        }, 750);
+      }
+
+      function resetTurn() {
+        firstCard = null;
+        secondCard = null;
+        lockBoard = false;
+      }
+
+      resetBtn.addEventListener("click", resetGame);
+      resetGame();
+    </script>
+  </body>
+</html>
