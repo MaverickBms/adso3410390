@@ -125,7 +125,21 @@
       -webkit-text-stroke: .45px #6f2529;
     }
 
-    .game-header .title-plaque::after { display: none; }\n\n    .title-plaque::before {
+    .game-header .title-plaque::after {
+      content: "♜";
+      display: block;
+      position: absolute;
+      top: 50%;
+      right: -28px;
+      width: auto;
+      height: auto;
+      margin: 0;
+      transform: translateY(-50%) scaleX(-1);
+      color: var(--gold);
+      background: none;
+      font-size: .55em;
+      text-shadow: 0 2px 6px #000;
+    }\n\n    .title-plaque::before {
       content: "♜";
       position: absolute;
       top: 50%;
@@ -411,7 +425,7 @@
       body.memory-game { padding: 9px 8px 14px; background-attachment: scroll; }
       .game-shell { padding: 13px 10px 15px; border-radius: 13px; }
       .game-header { padding: 8px 25px 12px; margin-bottom: 12px; }
-      .title-plaque { font-size: clamp(1.8rem, 9vw, 2.45rem); }
+      .game-header .title-plaque { font-size: clamp(1.8rem, 9vw, 2.45rem); }
       .title-plaque::before { left: -19px; }
       .title-plaque::after { right: -19px; }
       .stats { gap: 3px; padding: 8px 4px; margin-bottom: 12px; }
